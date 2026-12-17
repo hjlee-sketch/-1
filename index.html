@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>위대한 고백 고백엽서</title>
+
+  <!-- 구글 웹폰트: 제목(고운 바탕), 손글씨(개구), 본문(노토 산스 KR) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 밤하늘 별 배경 레이어 -->
+  <div class="night-sky-bg" aria-hidden="true">
+    <div class="sky-glow sky-glow-left"></div>
+    <div class="sky-glow sky-glow-right"></div>
+    <div class="stars-layer" id="starsLayer"></div>
+    <div class="meteors-layer" id="meteorsLayer"></div>
+  </div>
+
+  <div class="page-wrapper">
+    <!-- ==================== 상단 히어로 섹션 ==================== -->
+    <header class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="project-badge">
+            <span class="badge-star" aria-hidden="true">★</span>
+            <span id="heroBadgeText">학교폭력제로@ 광운</span>
+          </div>
+
+          <p class="hero-eyebrow" id="heroEyebrow">[위대한 고백] 고백엽서</p>
+
+          <h1 class="hero-title" id="heroTitle">
+            푸른 밤하늘 편지함에<br />마음을 띄웁니다
+          </h1>
+
+          <p class="hero-description" id="heroDescription">
+            고마워요, 미안해요, 응원해요. 학생들이 가족과 친구, 동네 이웃, 매일 아침
+            길을 지켜 주는 분들께 보낸 마음이 별처럼 모였어요. 한 통씩 열어 읽어
+            보세요.
+          </p>
+
+          <div class="hero-stats-wrap">
+            <div class="hero-stat-cards" aria-label="캠페인 참여 현황">
+              <div class="hero-stat-card">
+                <span class="stat-number" id="participatedCountNumber">180</span>
+                <span class="stat-label" id="participatedLabelText">캠페인 참여</span>
+              </div>
+              <div class="hero-stat-card hero-stat-card--accent">
+                <span class="stat-number" id="sharedCountNumber">166</span>
+                <span class="stat-label" id="sharedLabelText">사연 공유 동의</span>
+              </div>
+            </div>
+            <p class="hero-stats-caption" id="heroStatsCaption">
+              180명이 참여하고, 166명이 자신의 이야기를 나눠주었습니다
+            </p>
+          </div>
+
+          <div class="hero-actions">
+            <button type="button" class="cta-random-btn" id="randomLetterBtn">
+              <span class="cta-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3l1.9 4.3L18 9l-4.1 1.7L12 15l-1.9-4.3L6 9l4.1-1.7L12 3z"></path>
+                  <path d="M5 18l.8 1.8L7.5 20.5l-1.7.7L5 23l-.8-1.8-1.7-.7 1.7-.7L5 18z"></path>
+                </svg>
+              </span>
+              <span id="randomBtnText">별에게 편지 한 통 받기</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 밤하늘 우체통 & 달 & 편지 일러스트 -->
+        <div class="hero-illustration" aria-hidden="true">
+          <svg class="mailbox-scene" viewBox="0 0 520 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="moonHalo" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FEF3C7" stop-opacity="0.38" />
+                <stop offset="42%" stop-color="#FDE68A" stop-opacity="0.16" />
+                <stop offset="74%" stop-color="#FDE68A" stop-opacity="0.04" />
+                <stop offset="100%" stop-color="#090F24" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="mailboxGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.32" />
+                <stop offset="48%" stop-color="#F59E0B" stop-opacity="0.1" />
+                <stop offset="82%" stop-color="#F59E0B" stop-opacity="0.02" />
+                <stop offset="100%" stop-color="#090F24" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="hillBack" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#1E2C66" stop-opacity="0.72" />
+                <stop offset="55%" stop-color="#141E48" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#090F24" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="hillFront" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#182456" stop-opacity="0.88" />
+                <stop offset="60%" stop-color="#111A3F" stop-opacity="0.48" />
+                <stop offset="100%" stop-color="#090F24" stop-opacity="0" />
+              </linearGradient>
+              <!-- 좌우·하단 경계가 밤하늘로 자연스럽게 사라지는 이중 소프트 마스크 -->
+              <linearGradient id="hillMaskH" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#000000" />
+                <stop offset="16%" stop-color="#FFFFFF" />
+                <stop offset="84%" stop-color="#FFFFFF" />
+                <stop offset="100%" stop-color="#000000" />
+              </linearGradient>
+              <linearGradient id="hillMaskV" x1="0%" y1="62%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="62%" stop-color="#999999" />
+                <stop offset="100%" stop-color="#000000" />
+              </linearGradient>
+              <mask id="hillSoftMaskH">
+                <rect x="0" y="0" width="520" height="340" fill="url(#hillMaskH)" />
+              </mask>
+              <mask id="hillSoftMaskV">
+                <rect x="0" y="0" width="520" height="340" fill="url(#hillMaskV)" />
+              </mask>
+              <linearGradient id="postGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#273252" stop-opacity="1" />
+                <stop offset="72%" stop-color="#1E2744" stop-opacity="0.92" />
+                <stop offset="100%" stop-color="#18224A" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="mailboxBody" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#E46B7A" />
+                <stop offset="100%" stop-color="#BA4556" />
+              </linearGradient>
+            </defs>
+
+            <!-- 작은 별들 -->
+            <circle cx="52" cy="68" r="1.4" fill="#FDE68A" opacity="0.7" />
+            <circle cx="110" cy="40" r="1.8" fill="#E2E8F0" opacity="0.6" />
+            <circle cx="195" cy="24" r="1.3" fill="#FDE68A" opacity="0.8" />
+            <circle cx="310" cy="54" r="1.5" fill="#E2E8F0" opacity="0.55" />
+            <circle cx="348" cy="112" r="1.2" fill="#FDE68A" opacity="0.7" />
+            <circle cx="478" cy="136" r="1.6" fill="#E2E8F0" opacity="0.65" />
+            <circle cx="132" cy="175" r="1.3" fill="#E2E8F0" opacity="0.5" />
+            <circle cx="425" cy="176" r="1.4" fill="#FDE68A" opacity="0.7" />
+
+            <!-- 초승달 & 달빛 -->
+            <circle cx="408" cy="84" r="98" fill="url(#moonHalo)" />
+            <path
+              class="moon-crescent"
+              d="M424 38C401 41 384 61 384 85C384 111 405 132 431 132C440 132 448 129 455 125C435 123 419 106 419 85C419 64 433 47 451 42C443 39 434 37 424 38Z"
+              fill="#FBE8A6"
+            />
+
+            <!-- 밤하늘과 경계 없이 어우러지는 소프트 그라데이션 언덕 -->
+            <g mask="url(#hillSoftMaskV)">
+              <g mask="url(#hillSoftMaskH)">
+                <path d="M0 282C92 246 196 248 286 276C358 298 440 250 520 268V340H0V282Z" fill="url(#hillBack)" />
+                <path d="M0 300C102 270 212 308 320 282C402 262 466 278 520 296V340H0V300Z" fill="url(#hillFront)" />
+              </g>
+            </g>
+
+            <!-- 우체통 주변 따뜻한 빛 -->
+            <ellipse cx="268" cy="272" rx="116" ry="34" fill="url(#mailboxGlow)" />
+
+            <!-- 점선 비행 궤적 -->
+            <path
+              d="M238 164C202 126 146 92 178 46"
+              stroke="#FDE68A"
+              stroke-opacity="0.45"
+              stroke-width="1.6"
+              stroke-dasharray="4 6"
+              stroke-linecap="round"
+            />
+            <path
+              d="M298 164C334 128 346 96 332 66"
+              stroke="#FDE68A"
+              stroke-opacity="0.45"
+              stroke-width="1.6"
+              stroke-dasharray="4 6"
+              stroke-linecap="round"
+            />
+
+            <!-- 크게 키운 우체통 (글씨 제거, 조화로운 하트 봉인 디테일) -->
+            <g transform="translate(268 232) scale(1.38) translate(-268 -232)">
+              <!-- 우체통 기둥 & 받침 (언덕으로 부드럽게 녹아드는 그라데이션) -->
+              <rect x="262" y="252" width="12" height="52" rx="4" fill="url(#postGrad)" />
+              <rect x="232" y="251" width="72" height="7" rx="3.5" fill="#334155" />
+
+              <!-- 우체통 몸체 -->
+              <path
+                d="M234 214C234 193 249 178 268 178C287 178 302 193 302 214V251H234V214Z"
+                fill="url(#mailboxBody)"
+              />
+              <!-- 앞면 입체 음영 -->
+              <path
+                d="M241 215C241 199 253 187 268 187C283 187 295 199 295 215V246H241V215Z"
+                fill="#D25566"
+                opacity="0.42"
+              />
+              <!-- 편지 투입구 슬롯 -->
+              <rect x="247" y="207" width="42" height="6.5" rx="3.25" fill="#FFF7ED" />
+              <rect x="249" y="208.7" width="38" height="3" rx="1.5" fill="#7C2D39" opacity="0.55" />
+
+              <!-- 심플한 작은 봉투/하트 장식 -->
+              <path
+                d="M268 232.5C268 232.5 262.4 228.7 262.4 225.2C262.4 223.4 263.8 222 265.5 222C266.6 222 267.5 222.6 268 223.4C268.5 222.6 269.4 222 270.5 222C272.2 222 273.6 223.4 273.6 225.2C273.6 228.7 268 232.5 268 232.5Z"
+                fill="#FDE68A"
+                opacity="0.88"
+              />
+
+              <!-- 우체통 노란 깃발 -->
+              <rect x="303" y="198" width="3" height="26" rx="1.5" fill="#FDE68A" />
+              <rect x="306" y="198" width="15" height="10.5" rx="2" fill="#F6D377" />
+            </g>
+
+            <!-- 살랑살랑 흔들리는 편지 1 (왼쪽 위) -->
+            <g transform="translate(166 26) rotate(-8)">
+              <g class="envelope-sway env-1">
+                <rect x="0" y="0" width="46" height="31" rx="5" fill="#FFFDF7" stroke="#FDE68A" stroke-width="1" />
+                <path d="M2 3L23 17.5L44 3" stroke="#E2B96F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="23" cy="17.5" r="3.6" fill="#E05D6F" />
+              </g>
+            </g>
+
+            <!-- 살랑살랑 흔들리는 작은 편지 (왼쪽 중간) -->
+            <g transform="translate(148 92) rotate(-18)">
+              <g class="envelope-sway env-2">
+                <rect x="0" y="0" width="28" height="19" rx="3.5" fill="#FFFDF7" stroke="#FDE68A" stroke-width="0.9" />
+                <path d="M1.5 2L14 11L26.5 2" stroke="#E2B96F" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+            </g>
+
+            <!-- 살랑살랑 흔들리는 편지 2 (오른쪽) -->
+            <g transform="translate(314 44) rotate(11)">
+              <g class="envelope-sway env-2">
+                <rect x="0" y="0" width="42" height="28.5" rx="4.5" fill="#FFFDF7" stroke="#FDE68A" stroke-width="1" />
+                <path d="M2 3L21 16L40 3" stroke="#E2B96F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="21" cy="16" r="3.2" fill="#E05D6F" />
+              </g>
+            </g>
+
+            <!-- 반짝이는 별 포인트 -->
+            <path d="M150 56L152.5 62L158.5 64.5L152.5 67L150 73L147.5 67L141.5 64.5L147.5 62L150 56Z" fill="#F6D377" />
+            <path d="M358 32L359.7 36L363.7 37.7L359.7 39.4L358 43.4L356.3 39.4L352.3 37.7L356.3 36L358 32Z" fill="#FDE68A" opacity="0.9" />
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== 필터 & 검색 섹션 ==================== -->
+    <section class="controls-section" aria-label="편지 필터 및 검색">
+      <div class="container">
+        <div class="filter-group">
+          <span class="filter-label" id="recipientFilterLabel">대상자별</span>
+          <div class="filter-pills" id="recipientPills" role="group" aria-label="대상자별 필터"></div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label" id="mindFilterLabel">주제별</span>
+          <div class="filter-pills" id="mindPills" role="group" aria-label="주제별 필터"></div>
+        </div>
+
+        <div class="search-row">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M20 20l-3.5-3.5"></path>
+            </svg>
+            <input
+              type="text"
+              id="searchInput"
+              class="search-input"
+              placeholder="사연 속 낱말로 찾기 (예: 버스, 할머니, 급식)"
+              autocomplete="off"
+            />
+            <button type="button" id="clearSearchBtn" class="search-clear-btn" aria-label="검색어 지우기" hidden>
+              ×
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 편지 카드 그리드 섹션 ==================== -->
+    <main class="letters-section">
+      <div class="container">
+        <div class="stories-banner-row">
+          <div class="stories-banner" id="storiesBanner">
+            <span aria-hidden="true">✦</span>
+            <span id="storiesBannerText">우리들의 사연 보기</span>
+          </div>
+          <div class="stories-banner-right">
+            <span class="stories-hint" id="storiesHintText">편지를 누르면 펼쳐집니다</span>
+            <button type="button" id="resetFiltersBtn" class="reset-filters-btn" hidden>
+              대표 사연 보기
+            </button>
+          </div>
+        </div>
+
+        <div class="letters-grid" id="lettersGrid"></div>
+
+        <div class="show-more-wrap" id="showMoreWrap" hidden>
+          <button type="button" id="showAllBtn" class="show-all-btn">
+            <span id="showAllBtnText">전체 사연 보기</span>
+            <span class="show-all-count" id="showAllCountText"></span>
+          </button>
+        </div>
+
+        <div class="empty-state" id="emptyState" hidden>
+          <div class="empty-icon" aria-hidden="true">✦</div>
+          <h2 class="empty-title" id="emptyTitle">밤하늘에서 일치하는 편지를 찾지 못했어요</h2>
+          <p class="empty-desc" id="emptyDesc">다른 낱말을 입력하거나 필터를 초기화해 보세요.</p>
+          <button type="button" id="emptyResetBtn" class="cta-random-btn cta-secondary">
+            전체 편지 보기
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== 하단 푸터 ==================== -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="footer-text" id="footerText">[비폭력 캠페인] 위대한 고백</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 별똥별 편지 도착 연출 오버레이 -->
+  <div class="starfall-overlay" id="starfallOverlay" aria-hidden="true" hidden>
+    <div class="starfall-halo"></div>
+    <div class="starfall-star">
+      <svg class="starfall-svg" viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="starCoreGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
+            <stop offset="28%" stop-color="#FEF3C7" stop-opacity="0.95" />
+            <stop offset="65%" stop-color="#F3CE6D" stop-opacity="0.38" />
+            <stop offset="100%" stop-color="#F3CE6D" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="starTailGrad" x1="140" y1="140" x2="276" y2="140" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFFBEB" stop-opacity="0.92" />
+            <stop offset="35%" stop-color="#F6D377" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#F3CE6D" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <!-- 별똥별 꼬리 (진행 반대 방향으로 회전) -->
+        <g class="starfall-tail-rotator">
+          <path class="starfall-tail" d="M140 136 L276 139.2 L276 140.8 L140 144 Z" fill="url(#starTailGrad)" />
+        </g>
+        <!-- 빛나는 별빛 후광 및 4각 별 코어 -->
+        <circle cx="140" cy="140" r="64" fill="url(#starCoreGlow)" />
+        <rect x="138.6" y="74" width="2.8" height="132" rx="1.4" fill="#FEF9C3" opacity="0.6" />
+        <rect x="74" y="138.6" width="132" height="2.8" rx="1.4" fill="#FEF9C3" opacity="0.5" />
+        <path d="M140 84L146.5 133.5L196 140L146.5 146.5L140 196L133.5 146.5L84 140L133.5 133.5L140 84Z" fill="#FFFBEB" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- ==================== 편지 상세 모달 (펼친 고백엽서) ==================== -->
+  <div class="modal-backdrop" id="letterModal" role="dialog" aria-modal="true" aria-labelledby="modalTo" hidden>
+    <div class="modal-card">
+      <div class="modal-top-bar">
+        <button type="button" class="modal-close-btn" id="modalCloseBtn" aria-label="편지 닫기">
+          ×
+        </button>
+        <div class="modal-mind-badge" id="modalMindBadge">★ 고마워요</div>
+      </div>
+
+      <div class="modal-header">
+        <div class="modal-meta">
+          <span class="modal-date" id="modalDate">2026년 11월 16일</span>
+          <span class="modal-school" id="modalSchool"></span>
+        </div>
+        <div class="modal-to" id="modalTo">TO. 가족</div>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-story" id="modalStory"></p>
+
+        <div class="modal-pledge-box" id="modalPledgeBox">
+          <div class="modal-pledge-label">
+            <span aria-hidden="true">★</span>
+            <span id="modalPledgeTitle">P.S. 앞으로의 나의 다짐</span>
+          </div>
+          <p class="modal-pledge-text" id="modalPledge"></p>
+        </div>
+      </div>
+
+      <div class="modal-nav">
+        <button type="button" class="modal-nav-btn" id="modalPrevBtn">← 이전 편지</button>
+        <button type="button" class="modal-nav-btn modal-nav-random" id="modalAnotherRandomBtn">✦ 다른 별 편지 뽑기</button>
+        <button type="button" class="modal-nav-btn" id="modalNextBtn">다음 편지 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 데이터와 설정 파일을 먼저 불러온 뒤 앱 스크립트를 실행합니다 -->
+  <script src="config.js"></script>
+  <script src="letters-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
