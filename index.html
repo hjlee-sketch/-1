@@ -502,9 +502,10 @@ input {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  width: 100%;
-  height: 40px;
+  width: auto;
+  height: 44px;
   padding: 0 18px;
+  white-space: nowrap;
   border: 1px solid rgba(255, 244, 204, 0.55);
   border-radius: 999px;
   background: linear-gradient(135deg, #fbe08b 0%, #f3c854 55%, #e8b53a 100%);
@@ -663,9 +664,24 @@ input {
   min-width: 0;
 }
 
+.controls-bar-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+}
+
+.controls-bar-divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(148, 163, 184, 0.24);
+  flex-shrink: 0;
+}
+
 .hub-event-slot {
-  flex: 0 0 240px;
-  width: 240px;
+  flex: 0 0 auto;
+  width: auto;
 }
 
 .view-controls-bar {
@@ -688,8 +704,9 @@ input {
   justify-content: center;
   gap: 7px;
   height: 44px;
-  min-width: 138px;
-  padding: 0 18px;
+  min-width: 124px;
+  padding: 0 16px;
+  white-space: nowrap;
   border-radius: 999px;
   border: 1px solid var(--border-pill);
   background: rgba(15, 24, 56, 0.9);
@@ -804,8 +821,9 @@ input {
 }
 
 .view-controls-bar .search-box {
-  flex: 0 0 340px;
-  width: 340px;
+  flex: 0 1 300px;
+  width: 300px;
+  min-width: 230px;
   max-width: 100%;
 }
 
@@ -1776,6 +1794,25 @@ input {
   }
 }
 
+@media (max-width: 1020px) {
+  .view-controls-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .controls-bar-left {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .view-controls-bar .search-box {
+    flex: none;
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
 @media (max-width: 860px) {
   .hero-grid {
     grid-template-columns: 1fr;
@@ -1807,23 +1844,12 @@ input {
 
   .hub-actions-group {
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-end;
   }
 
   .music-control-bar {
     flex: 1 1 auto;
     justify-content: space-between;
-  }
-
-  .hub-event-slot {
-    flex: 1 1 220px;
-    width: auto;
-  }
-
-  .view-controls-bar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
   }
 
   .view-mode-tabs {
@@ -1835,10 +1861,16 @@ input {
     min-width: 0;
   }
 
-  .view-controls-bar .search-box {
-    flex: none;
+  .controls-bar-divider {
+    display: none;
+  }
+
+  .hub-event-slot {
     width: 100%;
-    max-width: 100%;
+  }
+
+  .cta-random-btn {
+    width: 100%;
   }
 }
 
@@ -1851,10 +1883,6 @@ input {
   .music-control-bar {
     width: 100%;
     justify-content: space-between;
-  }
-
-  .hub-event-slot {
-    width: 100%;
   }
 
   .container {
@@ -1947,12 +1975,12 @@ input {
                 <span class="stat-label" id="participatedLabelText">캠페인 참여</span>
               </div>
               <div class="hero-stat-card hero-stat-card--accent">
-                <span class="stat-number" id="sharedCountNumber">166</span>
+                <span class="stat-number" id="sharedCountNumber">155</span>
                 <span class="stat-label" id="sharedLabelText">사연 공유 동의</span>
               </div>
             </div>
             <p class="hero-stats-caption" id="heroStatsCaption">
-              180명이 참여하고, 166명이 자신의 이야기를 나눠주었습니다
+              180명이 참여하고, 155명이 자신의 이야기를 나눠주었습니다
             </p>
           </div>
         </div>
@@ -2176,6 +2204,28 @@ input {
                   >+</button>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <div class="view-controls-bar">
+            <div class="controls-bar-left">
+              <div class="view-mode-tabs" id="viewModeTabs" role="tablist" aria-label="사연 탐색 방식">
+                <button type="button" class="mode-tab is-active" data-mode="all" role="tab" aria-selected="true">
+                  <span class="mode-tab-icon" aria-hidden="true">✦</span>
+                  <span>전체 사연 보기</span>
+                  <span class="pill-count" id="allModeCount">155</span>
+                </button>
+                <button type="button" class="mode-tab" data-mode="recipient" role="tab" aria-selected="false">
+                  <span class="mode-tab-icon" aria-hidden="true">⌂</span>
+                  <span id="recipientFilterLabel">대상자별 보기</span>
+                </button>
+                <button type="button" class="mode-tab" data-mode="mind" role="tab" aria-selected="false">
+                  <span class="mode-tab-icon" aria-hidden="true">★</span>
+                  <span id="mindFilterLabel">주제별 보기</span>
+                </button>
+              </div>
+
+              <span class="controls-bar-divider" aria-hidden="true"></span>
 
               <div class="hub-event-slot">
                 <button type="button" class="cta-random-btn" id="randomLetterBtn">
@@ -2188,24 +2238,6 @@ input {
                   <span id="randomBtnText">별에게 편지 한 통 받기</span>
                 </button>
               </div>
-            </div>
-          </div>
-
-          <div class="view-controls-bar">
-            <div class="view-mode-tabs" id="viewModeTabs" role="tablist" aria-label="사연 탐색 방식">
-              <button type="button" class="mode-tab is-active" data-mode="all" role="tab" aria-selected="true">
-                <span class="mode-tab-icon" aria-hidden="true">✦</span>
-                <span>전체 사연 보기</span>
-                <span class="pill-count" id="allModeCount">155</span>
-              </button>
-              <button type="button" class="mode-tab" data-mode="recipient" role="tab" aria-selected="false">
-                <span class="mode-tab-icon" aria-hidden="true">⌂</span>
-                <span id="recipientFilterLabel">대상자별 보기</span>
-              </button>
-              <button type="button" class="mode-tab" data-mode="mind" role="tab" aria-selected="false">
-                <span class="mode-tab-icon" aria-hidden="true">★</span>
-                <span id="mindFilterLabel">주제별 보기</span>
-              </button>
             </div>
 
             <div class="search-box">
@@ -2394,9 +2426,9 @@ window.SITE_CONFIG = {
       "고마워요, 미안해요, 응원해요. 학생들이 가족과 친구, 동네 이웃, 매일 아침 길을 지켜 주는 분들께 보낸 마음이 별처럼 모였어요. 한 통씩 열어 읽어 보세요.",
     participatedCount: 180,
     participatedLabel: "캠페인 참여",
-    sharedCount: 166,
+    sharedCount: 155,
     sharedLabel: "사연 공유 동의",
-    statsCaption: "180명이 참여하고, 166명이 자신의 이야기를 나눠주었습니다",
+    statsCaption: "180명이 참여하고, 155명이 자신의 이야기를 나눠주었습니다",
     randomButtonText: "별에게 편지 한 통 받기"
   },
 
@@ -2439,7 +2471,7 @@ window.SITE_CONFIG = {
       "가족": [93, 94, 133, 27],
       "동네 이웃·상인": [124, 16, 66, 130],
       "학교 밖 친구": [6, 180, 34, 20],
-      "기타": [89, 101, 80, 33]
+      "기타": [170, 89, 80, 33]
     },
     showAllButtonText: "✦ 편지 더 꺼내 보기",
     collapseButtonText: "✦ 대표 사연 20통만 보기"
@@ -4326,14 +4358,19 @@ window.LETTERS_DATA = [
     if (h.participatedLabel && el.participatedLabelText) {
       el.participatedLabelText.textContent = h.participatedLabel;
     }
-    if (h.sharedCount != null && el.sharedCountNumber) {
-      el.sharedCountNumber.textContent = String(h.sharedCount);
+    const activeLetterCount = letters.length;
+    if (el.sharedCountNumber) {
+      el.sharedCountNumber.textContent = String(activeLetterCount);
     }
     if (h.sharedLabel && el.sharedLabelText) {
       el.sharedLabelText.textContent = h.sharedLabel;
     }
-    if (h.statsCaption && el.heroStatsCaption) {
-      el.heroStatsCaption.textContent = h.statsCaption;
+    if (el.heroStatsCaption) {
+      if (h.participatedCount != null) {
+        el.heroStatsCaption.textContent = `${h.participatedCount}명이 참여하고, ${activeLetterCount}명이 자신의 이야기를 나눠주었습니다`;
+      } else if (h.statsCaption) {
+        el.heroStatsCaption.textContent = h.statsCaption;
+      }
     }
     if (h.randomButtonText) el.randomBtnText.textContent = h.randomButtonText;
 
