@@ -2285,7 +2285,7 @@ input {
                     aria-label="음악 볼륨 줄이기"
                     title="볼륨 줄이기"
                   >−</button>
-                  <span class="music-vol-level" id="musicVolLevel" aria-live="polite">30%</span>
+                  <span class="music-vol-level" id="musicVolLevel" aria-live="polite">20%</span>
                   <button
                     type="button"
                     class="music-vol-btn"
@@ -5185,8 +5185,8 @@ window.LETTERS_DATA = [
     sessionPromoted: false,
     timer: null,
     step: 0,
-    volIdx: 2, // 기본 30% (10% 단위로 10%~100% 조절)
-    lastSetGain: 0.10,
+    volIdx: 1, // 기본 20% (10% 단위로 10%~100% 조절)
+    lastSetGain: 0.055,
     isPlaying: false,
     userMuted: false,
     // C장조/가단조 펜타토닉 기반의 서정적인 밤하늘 자장가 코드 & 아르페지오 패턴
@@ -5199,7 +5199,7 @@ window.LETTERS_DATA = [
   };
 
   function getTargetGain() {
-    const preset = MUSIC_VOLUMES[music.volIdx] || MUSIC_VOLUMES[2];
+    const preset = MUSIC_VOLUMES[music.volIdx] || MUSIC_VOLUMES[1];
     return preset.gain;
   }
 
@@ -5218,7 +5218,7 @@ window.LETTERS_DATA = [
       el.musicVolumeGroup.hidden = !music.isPlaying;
     }
     if (el.musicVolLevel) {
-      el.musicVolLevel.textContent = (MUSIC_VOLUMES[music.volIdx] || MUSIC_VOLUMES[2]).label;
+      el.musicVolLevel.textContent = (MUSIC_VOLUMES[music.volIdx] || MUSIC_VOLUMES[1]).label;
     }
     if (el.musicVolDownBtn) {
       el.musicVolDownBtn.disabled = music.volIdx <= 0;
