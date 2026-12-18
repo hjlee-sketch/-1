@@ -1874,6 +1874,32 @@ input {
   }
 }
 
+@media (max-width: 640px) {
+  .controls-bar-left {
+    gap: 10px;
+  }
+
+  .view-mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .mode-tab {
+    width: 100%;
+    min-width: 0;
+    padding: 0 12px;
+  }
+
+  .mode-tab[data-mode="all"] {
+    grid-column: 1 / -1;
+    height: 48px;
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+}
+
 @media (max-width: 560px) {
   .hub-actions-group {
     flex-direction: column;
@@ -1903,8 +1929,12 @@ input {
   }
 
   .mode-tab {
-    padding: 0 12px;
-    font-size: 12.5px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .mode-tab[data-mode="all"] {
+    font-size: 14.5px;
   }
 
   .letters-grid {
@@ -5064,11 +5094,34 @@ window.LETTERS_DATA = [
     { label: "100%", gain: 0.42 }
   ];
 
+  // iOS 무음 스위치 우회 및 모바일 웹뷰 오디오 세션 활성화용 0.1초 무음 WAV
+  const SILENT_WAV_URI =
+    "data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAG" +
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+
   const music = {
     ctx: null,
     master: null,
     filter: null,
     delaySend: null,
+    silentAudio: null,
+    audioUnlocked: false,
+    sessionPromoted: false,
     timer: null,
     step: 0,
     volIdx: 3, // 기본 40% (10% 단위로 10%~100% 조절)
@@ -5159,7 +5212,73 @@ window.LETTERS_DATA = [
     music.ctx = ctx;
     music.master = master;
     music.filter = lowpass;
+
+    ctx.onstatechange = () => {
+      if (ctx.state === "running") {
+        music.audioUnlocked = true;
+      } else if (music.isPlaying && (ctx.state === "suspended" || ctx.state === "interrupted")) {
+        music.isPlaying = false;
+        if (music.timer) {
+          clearInterval(music.timer);
+          music.timer = null;
+        }
+        updateMusicButtonUI();
+      }
+    };
+
     return ctx;
+  }
+
+  function ensureSilentAudioBridge() {
+    if (music.silentAudio) return music.silentAudio;
+    try {
+      const audio = new Audio(SILENT_WAV_URI);
+      audio.loop = true;
+      audio.playsInline = true;
+      audio.setAttribute("playsinline", "");
+      audio.setAttribute("webkit-playsinline", "");
+      audio.preload = "auto";
+      music.silentAudio = audio;
+      return audio;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function promoteMobileAudioSession() {
+    let nativeSessionSet = false;
+    if ("audioSession" in navigator) {
+      try {
+        navigator.audioSession.type = "playback";
+        nativeSessionSet = true;
+      } catch (_) {}
+    }
+    const bridge = ensureSilentAudioBridge();
+    if (bridge && bridge.paused) {
+      try {
+        const p = bridge.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            music.sessionPromoted = true;
+          }).catch(() => {});
+        } else {
+          music.sessionPromoted = true;
+        }
+      } catch (_) {}
+    } else if (nativeSessionSet || (bridge && !bridge.paused)) {
+      music.sessionPromoted = true;
+    }
+  }
+
+  function warmUpAudioContextSync(ctx) {
+    if (!ctx) return;
+    try {
+      const buf = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch (_) {}
   }
 
   function playSoftChime(freq, startTime, duration, peakGain) {
@@ -5247,6 +5366,11 @@ window.LETTERS_DATA = [
       clearInterval(music.timer);
       music.timer = null;
     }
+    if (music.silentAudio && !music.silentAudio.paused) {
+      try {
+        music.silentAudio.pause();
+      } catch (_) {}
+    }
     if (music.ctx && music.master) {
       const now = music.ctx.currentTime;
       music.master.gain.cancelScheduledValues(now);
@@ -5261,10 +5385,17 @@ window.LETTERS_DATA = [
     updateMusicButtonUI();
   }
 
-  function startMusic() {
+  function startMusic(fromUserGesture = false) {
     const ctx = ensureAudioGraph();
     if (!ctx) return Promise.resolve(false);
+
+    if (fromUserGesture) {
+      promoteMobileAudioSession();
+      warmUpAudioContextSync(ctx);
+    }
+
     if (ctx.state === "running") {
+      music.audioUnlocked = true;
       beginMusicPlayback();
       return Promise.resolve(true);
     }
@@ -5272,37 +5403,53 @@ window.LETTERS_DATA = [
       .resume()
       .then(() => {
         if (ctx.state === "running" && !music.userMuted) {
+          music.audioUnlocked = true;
+          if (fromUserGesture) warmUpAudioContextSync(ctx);
           beginMusicPlayback();
           return true;
         }
+        updateMusicButtonUI();
         return false;
       })
-      .catch(() => false);
+      .catch(() => {
+        updateMusicButtonUI();
+        return false;
+      });
   }
 
   function initAmbientMusic() {
     updateMusicButtonUI();
 
-    // 1) 최초 접속 시 즉시 자동 재생 시도
-    startMusic();
+    // 1) 최초 접속 시 즉시 자동 재생 시도 (데스크톱 허용 환경 대응)
+    startMusic(false);
 
-    // 2) 브라우저 자동재생 정책으로 대기 중일 때, 페이지 내 첫 상호작용(클릭/터치/키 입력) 시 자연스럽게 시작
-    const unlockOnce = (e) => {
-      if (music.userMuted || music.isPlaying) return;
+    // 2) 모바일 자동재생 차단 시 첫 터치/클릭/키 입력에서 동기적으로 오디오 세션 및 재생 잠금 해제
+    const unlockFromGesture = (e) => {
+      if (music.userMuted) return;
       if (el.musicControlBar && el.musicControlBar.contains(e.target)) return;
-      startMusic();
+      if (!music.isPlaying || !music.audioUnlocked || !music.sessionPromoted || !music.ctx || music.ctx.state !== "running") {
+        startMusic(true);
+      }
     };
-    document.addEventListener("pointerdown", unlockOnce, { passive: true });
-    document.addEventListener("keydown", unlockOnce, { passive: true });
+    document.addEventListener("pointerdown", unlockFromGesture, { passive: true });
+    document.addEventListener("touchend", unlockFromGesture, { passive: true });
+    document.addEventListener("click", unlockFromGesture, { passive: true });
+    document.addEventListener("keydown", unlockFromGesture, { passive: true });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !music.userMuted && music.audioUnlocked && !music.isPlaying) {
+        startMusic(false);
+      }
+    });
 
     if (el.musicToggleBtn) {
       el.musicToggleBtn.addEventListener("click", () => {
-        if (music.isPlaying) {
+        if (music.isPlaying && music.ctx && music.ctx.state === "running") {
           music.userMuted = true;
           pauseMusicPlayback();
         } else {
           music.userMuted = false;
-          startMusic();
+          startMusic(true);
         }
       });
     }
@@ -5311,7 +5458,12 @@ window.LETTERS_DATA = [
       el.musicVolDownBtn.addEventListener("click", () => {
         if (music.volIdx > 0) {
           music.volIdx -= 1;
-          applyMusicVolume();
+          promoteMobileAudioSession();
+          if (music.isPlaying && music.ctx && music.ctx.state !== "running") {
+            startMusic(true);
+          } else {
+            applyMusicVolume();
+          }
         }
       });
     }
@@ -5320,7 +5472,12 @@ window.LETTERS_DATA = [
       el.musicVolUpBtn.addEventListener("click", () => {
         if (music.volIdx < MUSIC_VOLUMES.length - 1) {
           music.volIdx += 1;
-          applyMusicVolume();
+          promoteMobileAudioSession();
+          if (music.isPlaying && music.ctx && music.ctx.state !== "running") {
+            startMusic(true);
+          } else {
+            applyMusicVolume();
+          }
         }
       });
     }
