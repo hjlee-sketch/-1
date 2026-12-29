@@ -664,19 +664,20 @@ input {
   min-width: 0;
 }
 
+.hub-actions-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
 .controls-bar-left {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
   min-width: 0;
-}
-
-.controls-bar-divider {
-  width: 1px;
-  height: 24px;
-  background: rgba(148, 163, 184, 0.24);
-  flex-shrink: 0;
 }
 
 .hub-event-slot {
@@ -731,6 +732,49 @@ input {
   box-shadow: 0 4px 16px rgba(243, 206, 109, 0.14);
 }
 
+.mode-split-tab {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--border-pill);
+  background: rgba(15, 24, 56, 0.9);
+  transition: border-color 0.18s ease;
+}
+
+.mode-split-tab:has(.mode-split-btn.is-active) {
+  border-color: rgba(243, 206, 109, 0.45);
+}
+
+.mode-split-btn {
+  height: 36px;
+  min-width: 112px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.mode-split-btn:hover {
+  border-color: transparent;
+  background: rgba(28, 41, 86, 0.85);
+}
+
+.mode-split-btn.is-active {
+  background: rgba(243, 206, 109, 0.18);
+  border-color: rgba(243, 206, 109, 0.65);
+  box-shadow: 0 2px 10px rgba(243, 206, 109, 0.14);
+}
+
+.mode-split-tab-divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: rgba(148, 163, 184, 0.28);
+  flex-shrink: 0;
+}
+
 .mode-tab-icon {
   font-size: 13px;
   opacity: 0.92;
@@ -747,6 +791,14 @@ input {
   border: 1px solid rgba(148, 163, 184, 0.18);
   background: rgba(10, 17, 40, 0.68);
   animation: fadeIn 0.18s ease;
+}
+
+.sub-filter-hint {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: -0.01em;
 }
 
 .sub-filter-panel[hidden] {
@@ -821,10 +873,10 @@ input {
 }
 
 .view-controls-bar .search-box {
-  flex: 0 1 300px;
-  width: 300px;
-  min-width: 230px;
-  max-width: 100%;
+  flex: 1 1 320px;
+  width: 340px;
+  min-width: 240px;
+  max-width: 380px;
 }
 
 .search-box {
@@ -1952,7 +2004,7 @@ input {
 
   .view-mode-tabs {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
     gap: 8px;
     width: 100%;
   }
@@ -1963,9 +2015,20 @@ input {
     padding: 0 12px;
   }
 
+  .mode-split-tab {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+
+  .mode-split-btn {
+    width: 100%;
+    min-width: 0;
+    padding: 0 10px;
+  }
+
   .mode-tab[data-mode="all"] {
-    grid-column: 1 / -1;
-    height: 48px;
+    height: 46px;
     font-size: 14.5px;
     font-weight: 700;
   }
@@ -2263,6 +2326,18 @@ input {
             </div>
 
             <div class="hub-actions-group">
+              <div class="hub-event-slot">
+                <button type="button" class="cta-random-btn" id="randomLetterBtn">
+                  <span class="cta-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 3l1.9 4.3L18 9l-4.1 1.7L12 15l-1.9-4.3L6 9l4.1-1.7L12 3z"></path>
+                      <path d="M5 18l.8 1.8L7.5 20.5l-1.7.7L5 23l-.8-1.8-1.7-.7 1.7-.7L5 18z"></path>
+                    </svg>
+                  </span>
+                  <span id="randomBtnText">별에게 편지 한 통 받기</span>
+                </button>
+              </div>
+
               <div class="music-control-bar" id="musicControlBar">
                 <button
                   type="button"
@@ -2285,7 +2360,7 @@ input {
                     aria-label="음악 볼륨 줄이기"
                     title="볼륨 줄이기"
                   >−</button>
-                  <span class="music-vol-level" id="musicVolLevel" aria-live="polite">20%</span>
+                  <span class="music-vol-level" id="musicVolLevel" aria-live="polite">50%</span>
                   <button
                     type="button"
                     class="music-vol-btn"
@@ -2306,28 +2381,17 @@ input {
                   <span>전체 사연 보기</span>
                   <span class="pill-count" id="allModeCount">155</span>
                 </button>
-                <button type="button" class="mode-tab" data-mode="recipient" role="tab" aria-selected="false">
-                  <span class="mode-tab-icon" aria-hidden="true">⌂</span>
-                  <span id="recipientFilterLabel">대상자별 보기</span>
-                </button>
-                <button type="button" class="mode-tab" data-mode="mind" role="tab" aria-selected="false">
-                  <span class="mode-tab-icon" aria-hidden="true">★</span>
-                  <span id="mindFilterLabel">주제별 보기</span>
-                </button>
-              </div>
-
-              <span class="controls-bar-divider" aria-hidden="true"></span>
-
-              <div class="hub-event-slot">
-                <button type="button" class="cta-random-btn" id="randomLetterBtn">
-                  <span class="cta-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M12 3l1.9 4.3L18 9l-4.1 1.7L12 15l-1.9-4.3L6 9l4.1-1.7L12 3z"></path>
-                      <path d="M5 18l.8 1.8L7.5 20.5l-1.7.7L5 23l-.8-1.8-1.7-.7 1.7-.7L5 18z"></path>
-                    </svg>
-                  </span>
-                  <span id="randomBtnText">별에게 편지 한 통 받기</span>
-                </button>
+                <div class="mode-split-tab" role="group" aria-label="대상자별·주제별 사연 보기">
+                  <button type="button" class="mode-tab mode-split-btn" data-mode="recipient" role="tab" aria-selected="false">
+                    <span class="mode-tab-icon" aria-hidden="true">⌂</span>
+                    <span id="recipientFilterLabel">대상자별</span>
+                  </button>
+                  <span class="mode-split-tab-divider" aria-hidden="true"></span>
+                  <button type="button" class="mode-tab mode-split-btn" data-mode="mind" role="tab" aria-selected="false">
+                    <span class="mode-tab-icon" aria-hidden="true">★</span>
+                    <span id="mindFilterLabel">주제별</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -2350,10 +2414,12 @@ input {
           </div>
 
           <div class="sub-filter-panel" id="recipientFilterPanel" hidden>
+            <p class="sub-filter-hint">누구에게 보낸 편지인지 선택해 보세요</p>
             <div class="filter-pills" id="recipientPills" role="group" aria-label="대상자별 세부 선택"></div>
           </div>
 
           <div class="sub-filter-panel" id="mindFilterPanel" hidden>
+            <p class="sub-filter-hint">어떤 마음을 담아 보냈는지 선택해 보세요</p>
             <div class="filter-pills" id="mindPills" role="group" aria-label="주제별 세부 선택"></div>
           </div>
         </div>
@@ -2528,8 +2594,8 @@ window.SITE_CONFIG = {
 
   // 필터 / 검색 영역 문구
   filters: {
-    recipientLabel: "대상자별 보기",
-    mindLabel: "주제별 보기",
+    recipientLabel: "대상자별",
+    mindLabel: "주제별",
     searchPlaceholder: "키워드로 검색하기(예: 버스, 할머니, 급식 등)",
     // 받는 사람 필터 버튼 순서 및 라벨
     recipients: [
@@ -2551,10 +2617,13 @@ window.SITE_CONFIG = {
     ]
   },
 
-  // 첫 페이지 대표 사연 큐레이션 설정 (대상자별 4통씩 총 20통, 주제별 다양화 배치)
+  // 첫 페이지 대표 사연 큐레이션 설정 (우수사연 9편 상단 무작위 배치 + 나머지 대표 사연 이어서 배치)
   featured: {
     enabled: true,
     perCategory: 4,
+    surfaceCount: 20,
+    // 학교별 최종 우수사연 9선 (광운중 91·88·79, 남대문중 180·176·178, 광운인공지능고 25·62·66)
+    bestStoryIds: [91, 88, 79, 180, 176, 178, 25, 62, 66],
     categories: ["공공·안전 지킴이", "가족", "동네 이웃·상인", "학교 밖 친구", "기타"],
     // 각 대상자 분류별 4통씩(주제별 겹침 없이 고루 배치)
     featuredIdsByRecipient: {
@@ -4573,21 +4642,46 @@ window.LETTERS_DATA = [
     return target.includes(q);
   }
 
+  function shuffleArray(list) {
+    const arr = list.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
   function buildCuratedGroups() {
     const f = config.featured || {};
     if (!f.enabled) {
       state.curated = letters.slice();
       state.remaining = [];
+      state.bestOrderMap = new Map();
       return;
     }
 
     const categories = f.categories || ["공공·안전 지킴이", "가족", "동네 이웃·상인", "학교 밖 친구", "기타"];
-    const perCat = Number(f.perCategory) || 5;
+    const perCat = Number(f.perCategory) || 4;
+    const surfaceCount = Number(f.surfaceCount) || perCat * categories.length;
     const idsMap = f.featuredIdsByRecipient || f.featuredIdsByCategory || {};
     const byId = new Map(letters.map((item) => [item.id, item]));
     const pickedIds = new Set();
-    const buckets = {};
 
+    // 1) 우수사연 9편을 가장 상단에 무작위 순서로 배치
+    const bestRaw = [];
+    const bestIds = Array.isArray(f.bestStoryIds) ? f.bestStoryIds : [];
+    bestIds.forEach((id) => {
+      const item = byId.get(id);
+      if (item && !pickedIds.has(item.id)) {
+        bestRaw.push(item);
+        pickedIds.add(item.id);
+      }
+    });
+    const shuffledBest = shuffleArray(bestRaw);
+    state.bestOrderMap = new Map(shuffledBest.map((item, idx) => [item.id, idx]));
+
+    // 2) 우수사연 다음부터 이어질 나머지 대표 사연 구성
+    const buckets = {};
     categories.forEach((cat) => {
       const list = [];
       const preferredIds = Array.isArray(idsMap[cat]) ? idsMap[cat] : [];
@@ -4615,24 +4709,31 @@ window.LETTERS_DATA = [
     });
 
     // 5개 대상자 분류가 고루 섞이도록 라운드 로빈 배치
-    const interleaved = [];
+    const followUpPool = [];
     for (let i = 0; i < perCat; i++) {
       categories.forEach((cat) => {
         if (buckets[cat] && buckets[cat][i]) {
-          interleaved.push(buckets[cat][i]);
+          followUpPool.push(buckets[cat][i]);
         }
       });
     }
 
-    state.curated = interleaved;
+    const followUpNeeded = Math.max(0, surfaceCount - shuffledBest.length);
+    const surfaceFollowUp = followUpPool.slice(0, followUpNeeded);
+    const overflowFollowUp = followUpPool.slice(followUpNeeded);
+
+    state.curated = shuffledBest.concat(surfaceFollowUp);
+    const surfaceIds = new Set(state.curated.map((item) => item.id));
 
     // 나머지 사연도 대상자별로 고루 섞이되 길고 충실한 사연이 먼저 보이도록 정렬 후 라운드 로빈 배치
     const rawRemaining = letters
-      .filter((item) => !pickedIds.has(item.id))
+      .filter((item) => !surfaceIds.has(item.id))
       .sort((a, b) => (b.story || "").length - (a.story || "").length);
     const remOrder = ["공공·안전 지킴이", "가족", "동네 이웃·상인", "학교 밖 친구", "기타"];
     const remBuckets = new Map(remOrder.map((k) => [k, []]));
+    const overflowSet = new Set(overflowFollowUp.map((item) => item.id));
     rawRemaining.forEach((item) => {
+      if (overflowSet.has(item.id)) return;
       const key = remBuckets.has(item.toCategory) ? item.toCategory : "기타";
       remBuckets.get(key).push(item);
     });
@@ -4648,7 +4749,7 @@ window.LETTERS_DATA = [
         }
       });
     }
-    state.remaining = remInterleaved;
+    state.remaining = overflowFollowUp.concat(remInterleaved);
   }
 
   function isFilterActive() {
@@ -4667,13 +4768,21 @@ window.LETTERS_DATA = [
       return;
     }
 
+    const bestMap = state.bestOrderMap || new Map();
     state.filtered = letters
       .filter((item) => {
         const matchRecipient = state.recipient === "전체" || item.toCategory === state.recipient;
         const matchMind = state.mind === "전체" || item.mindCategory === state.mind;
         return matchRecipient && matchMind && matchesQuery(item, q);
       })
-      .sort((a, b) => (b.story || "").length - (a.story || "").length);
+      .sort((a, b) => {
+        const aBest = bestMap.has(a.id);
+        const bBest = bestMap.has(b.id);
+        if (aBest && bBest) return bestMap.get(a.id) - bestMap.get(b.id);
+        if (aBest) return -1;
+        if (bBest) return 1;
+        return (b.story || "").length - (a.story || "").length;
+      });
   }
 
   // 보기 방식 탭 및 하위 필터 버튼 렌더링
@@ -5185,8 +5294,8 @@ window.LETTERS_DATA = [
     sessionPromoted: false,
     timer: null,
     step: 0,
-    volIdx: 1, // 기본 20% (10% 단위로 10%~100% 조절)
-    lastSetGain: 0.055,
+    volIdx: 4, // 기본 50% (접속 시 충분한 음량 확보, 10% 단위로 10%~100% 조절)
+    lastSetGain: 0.24,
     isPlaying: false,
     userMuted: false,
     // C장조/가단조 펜타토닉 기반의 서정적인 밤하늘 자장가 코드 & 아르페지오 패턴
@@ -5518,6 +5627,7 @@ window.LETTERS_DATA = [
       }
     };
     document.addEventListener("pointerdown", unlockFromGesture, { passive: true });
+    document.addEventListener("touchstart", unlockFromGesture, { passive: true });
     document.addEventListener("touchend", unlockFromGesture, { passive: true });
     document.addEventListener("click", unlockFromGesture, { passive: true });
     document.addEventListener("keydown", unlockFromGesture, { passive: true });
